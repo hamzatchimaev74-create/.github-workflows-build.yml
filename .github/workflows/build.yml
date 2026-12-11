@@ -18,7 +18,7 @@ jobs:
               repositories {
                   maven {
                       name = 'Fabric'
-                      url = 'https://fabricmc.net'
+                      url = 'https://maven.fabricmc.net/'
                   }
                   mavenCentral()
                   gradlePluginPortal()
@@ -33,7 +33,7 @@ jobs:
           minecraft_version=26.4
           loader_version=0.20.1
           loom_version=1.19-SNAPSHOT
-          fabric_version=0.161.0+26.4
+          fabric_version=0.169.3+26.4
           mod_version=1.0.0
           maven_group=com.example
           archives_base_name=flypulse-visuals
@@ -41,7 +41,7 @@ jobs:
 
           cat << 'EOF' > build.gradle
           plugins {
-              id 'fabric-loom' version "${loom_version}"
+              id 'net.fabricmc.fabric-loom' version "${loom_version}"
               id 'maven-publish'
           }
 
@@ -255,9 +255,3 @@ jobs:
 
       - name: Build with Gradle
         run: gradle build
-
-      - name: Upload JAR artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: flypulse-visuals-26.4
-          path: build/libs/*.jar
