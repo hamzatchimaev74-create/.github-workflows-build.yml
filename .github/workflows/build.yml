@@ -18,7 +18,7 @@ jobs:
               repositories {
                   maven {
                       name = 'Fabric'
-                      url = 'https://maven.fabricmc.net/'
+                      url = 'https://fabricmc.net'
                   }
                   mavenCentral()
                   gradlePluginPortal()
@@ -52,22 +52,16 @@ jobs:
               archivesName = project.archives_base_name
           }
 
-         dependencies {
-         minecraft "com.mojang:minecraft:${project.minecraft_version}"
-         implementation "net.fabricmc:fabric-loader:${project.loader_version}"
-         implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
-         }
+          dependencies {
+              minecraft "com.mojang:minecraft:${project.minecraft_version}"
+              implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+              implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+          }
 
-         processResources {
-              inputs.property "version", project.version
-              filesMatching("fabric.mod.json") {
-                  expand(["version": project.version])
-              }
           java {
               withSourcesJar()
               sourceCompatibility = JavaVersion.VERSION_21
               targetCompatibility = JavaVersion.VERSION_21
-          }
           }
           EOF
 
@@ -75,7 +69,7 @@ jobs:
           {
             "schemaVersion": 1,
             "id": "flypulse_visuals",
-            "version": "${version}",
+            "version": "1.0.0",
             "name": "FlyPulse Visuals",
             "description": "Client-side visuals (HUD, FullBright, NoFire, Keystrokes) for 26.4",
             "authors": ["You"],
@@ -251,6 +245,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.8.0'
+
       - name: Build with Gradle
         run: gradle build --no-daemon -Dorg.gradle.java.home="$JAVA_HOME"
 
@@ -259,4 +254,3 @@ jobs:
         with:
           name: flypulse-visuals-26.4
           path: build/libs/*.jar
-      
