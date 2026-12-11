@@ -13,7 +13,7 @@ jobs:
           mkdir -p src/main/java/com/example/visuals/mixin
           mkdir -p src/main/resources
 
-          cat << 'EOF' > settings.gradle
+        cat << 'EOF' > settings.gradle
           pluginManagement {
               repositories {
                   maven {
@@ -24,6 +24,7 @@ jobs:
                   gradlePluginPortal()
               }
           }
+          rootProject.name = 'flypulse-visuals'
           EOF
 
           cat << 'EOF' > gradle.properties
