@@ -58,7 +58,7 @@ jobs:
          implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
          }
 
-        processResources {
+         processResources {
               inputs.property "version", project.version
               filesMatching("fabric.mod.json") {
                   expand version: project.version
