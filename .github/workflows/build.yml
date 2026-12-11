@@ -13,7 +13,7 @@ jobs:
           mkdir -p src/main/java/com/example/visuals/mixin
           mkdir -p src/main/resources
 
-        cat << 'EOF' > settings.gradle
+          cat << 'EOF' > settings.gradle
           pluginManagement {
               repositories {
                   maven {
@@ -257,7 +257,3 @@ jobs:
         run: gradle build
 
       - name: Upload JAR artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: flypulse-visuals-26.4
-          path: build/libs/*.jar
