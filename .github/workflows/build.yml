@@ -254,4 +254,4 @@ jobs:
           gradle-version: '9.8.0'
 
       - name: Build with Gradle
-        run: gradle build
+     run: gradle build --no-daemon -Dorg.gradle.java.home="$JAVA_HOME"
