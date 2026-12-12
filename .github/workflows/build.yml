@@ -174,7 +174,7 @@ jobs:
                   );
               }
 
-              private static void renderHud(GuiGraphicsExtractor context, DeltaTracker tickCounter) {
+              private static void renderHud(GuiGraphicsExtractor context) {
                   if (!hudEnabled) return;
                   Minecraft mc = Minecraft.getInstance();
                   if (mc.player == null) return;
