@@ -106,20 +106,19 @@ jobs:
           }
           EOF
 
-          cat << 'EOF' > src/main/java/com/example/visuals/VisualsClient.java
+                    cat << 'EOF' > src/main/java/com/example/visuals/VisualsClient.java
           package com.example.visuals;
 
           import com.mojang.blaze3d.platform.InputConstants;
           import net.fabricmc.api.ClientModInitializer;
           import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
           import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
-          import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+          import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
           import net.minecraft.client.KeyMapping;
           import net.minecraft.client.Minecraft;
           import net.minecraft.client.gui.GuiGraphicsExtractor;
           import net.minecraft.network.chat.Component;
           import net.minecraft.resources.Identifier;
-          import org.lwjgl.glfw.GLFW;
 
           public class VisualsClient implements ClientModInitializer {
               public static boolean hudEnabled = true;
@@ -137,15 +136,15 @@ jobs:
 
                   toggleHudKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                           "key.flypulse.toggle_hud",
-                          InputConstants.Type.KEYSYM,
-                          GLFW.GLFW_KEY_RIGHT_SHIFT,
+                          InputConstants.Type.KEYBOARD,
+                          344,
                           category
                   ));
 
                   toggleFullBrightKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                           "key.flypulse.toggle_fullbright",
-                          InputConstants.Type.KEYSYM,
-                          GLFW.GLFW_KEY_G,
+                          InputConstants.Type.KEYBOARD,
+                          71,
                           category
                   ));
 
@@ -168,30 +167,27 @@ jobs:
                       }
                   });
 
-                  HudElementRegistry.addLast(
-                          Identifier.fromNamespaceAndPath("flypulse_visuals", "hud"),
-                          (context, tickCounter) -> {
-                              if (!hudEnabled) return;
-                              Minecraft mc = Minecraft.getInstance();
-                              if (mc.player == null || mc.options.hideGui()) return;
+                  HudRenderCallback.EVENT.register((context, tickCounter) -> {
+                      if (!hudEnabled) return;
+                      Minecraft mc = Minecraft.getInstance();
+                      if (mc.player == null || mc.options.hideGui) return;
 
-                              String title = "§b§lFlyPulse §7| §f" + mc.getFps() + " FPS";
-                              String coords = String.format("§7XYZ: §f%.1f / %.1f / %.1f",
-                                      mc.player.getX(), mc.player.getY(), mc.player.getZ());
+                      String title = "§b§lFlyPulse §7| §f" + mc.getFps() + " FPS";
+                      String coords = String.format("§7XYZ: §f%.1f / %.1f / %.1f",
+                              mc.player.getX(), mc.player.getY(), mc.player.getZ());
 
-                              context.fill(6, 6, 145, 32, 0x90101018);
-                              context.fill(6, 6, 8, 32, 0xFF00D2FF);
-                              context.text(mc.font, title, 12, 10, 0xFFFFFFFF, true);
-                              context.text(mc.font, coords, 12, 21, 0xFFCCCCCC, true);
+                      context.fill(6, 6, 145, 32, 0x90101018);
+                      context.fill(6, 6, 8, 32, 0xFF00D2FF);
+                      context.text(mc.font, title, 12, 10, 0xFFFFFFFF, true);
+                      context.text(mc.font, coords, 12, 21, 0xFFCCCCCC, true);
 
-                              int startX = 28;
-                              int startY = 40;
-                              drawKey(context, mc, "W", startX, startY, mc.options.keyUp.isDown());
-                              drawKey(context, mc, "A", startX - 22, startY + 22, mc.options.keyLeft.isDown());
-                              drawKey(context, mc, "S", startX, startY + 22, mc.options.keyDown.isDown());
-                              drawKey(context, mc, "D", startX + 22, startY + 22, mc.options.keyRight.isDown());
-                          }
-                  );
+                      int startX = 28;
+                      int startY = 40;
+                      drawKey(context, mc, "W", startX, startY, mc.options.keyUp.isDown());
+                      drawKey(context, mc, "A", startX - 22, startY + 22, mc.options.keyLeft.isDown());
+                      drawKey(context, mc, "S", startX, startY + 22, mc.options.keyDown.isDown());
+                      drawKey(context, mc, "D", startX + 22, startY + 22, mc.options.keyRight.isDown());
+                  });
               }
 
               private static void drawKey(GuiGraphicsExtractor ctx, Minecraft mc, String label, int x, int y, boolean pressed) {
