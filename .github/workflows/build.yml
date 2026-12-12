@@ -114,6 +114,7 @@ jobs:
           import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
           import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
           import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+          import net.minecraft.client.DeltaTracker;
           import net.minecraft.client.KeyMapping;
           import net.minecraft.client.Minecraft;
           import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -169,28 +170,30 @@ jobs:
 
                   HudElementRegistry.addLast(
                           Identifier.fromNamespaceAndPath("flypulse_visuals", "hud"),
-                          (context, tickCounter) -> {
-                              if (!hudEnabled) return;
-                              Minecraft mc = Minecraft.getInstance();
-                              if (mc.player == null) return;
-
-                              String title = "§b§lFlyPulse §7| §f" + mc.getFps() + " FPS";
-                              String coords = String.format("§7XYZ: §f%.1f / %.1f / %.1f",
-                                      mc.player.getX(), mc.player.getY(), mc.player.getZ());
-
-                              context.fill(6, 6, 145, 32, 0x90101018);
-                              context.fill(6, 6, 8, 32, 0xFF00D2FF);
-                              context.text(mc.font, title, 12, 10, 0xFFFFFFFF, true);
-                              context.text(mc.font, coords, 12, 21, 0xFFCCCCCC, true);
-
-                              int startX = 28;
-                              int startY = 40;
-                              drawKey(context, mc, "W", startX, startY, mc.options.keyUp.isDown());
-                              drawKey(context, mc, "A", startX - 22, startY + 22, mc.options.keyLeft.isDown());
-                              drawKey(context, mc, "S", startX, startY + 22, mc.options.keyDown.isDown());
-                              drawKey(context, mc, "D", startX + 22, startY + 22, mc.options.keyRight.isDown());
-                          }
+                          VisualsClient::renderHud
                   );
+              }
+
+              private static void renderHud(GuiGraphicsExtractor context, DeltaTracker tickCounter) {
+                  if (!hudEnabled) return;
+                  Minecraft mc = Minecraft.getInstance();
+                  if (mc.player == null) return;
+
+                  String title = "§b§lFlyPulse §7| §f" + mc.getFps() + " FPS";
+                  String coords = String.format("§7XYZ: §f%.1f / %.1f / %.1f",
+                          mc.player.getX(), mc.player.getY(), mc.player.getZ());
+
+                  context.fill(6, 6, 145, 32, 0x90101018);
+                  context.fill(6, 6, 8, 32, 0xFF00D2FF);
+                  context.text(mc.font, title, 12, 10, 0xFFFFFFFF, true);
+                  context.text(mc.font, coords, 12, 21, 0xFFCCCCCC, true);
+
+                  int startX = 28;
+                  int startY = 40;
+                  drawKey(context, mc, "W", startX, startY, mc.options.keyUp.isDown());
+                  drawKey(context, mc, "A", startX - 22, startY + 22, mc.options.keyLeft.isDown());
+                  drawKey(context, mc, "S", startX, startY + 22, mc.options.keyDown.isDown());
+                  drawKey(context, mc, "D", startX + 22, startY + 22, mc.options.keyRight.isDown());
               }
 
               private static void drawKey(GuiGraphicsExtractor ctx, Minecraft mc, String label, int x, int y, boolean pressed) {
