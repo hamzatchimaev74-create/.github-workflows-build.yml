@@ -228,7 +228,7 @@ jobs:
           }
           EOF
 
-          cat << 'EOF' > src/main/java/com/example/visuals/mixin/InGameHudMixin.java
+         cat << 'EOF' > src/main/java/com/example/visuals/mixin/InGameHudMixin.java
           package com.example.visuals.mixin;
 
           import com.example.visuals.VisualsClient;
@@ -240,8 +240,8 @@ jobs:
 
           @Mixin(ScreenEffectRenderer.class)
           public class InGameHudMixin {
-              @Inject(method = "renderFire", at = @At("HEAD"), cancellable = true)
-             private static void cancelFireOverlay(CallbackInfo ci) {
+              @Inject(method = "renderScreenEffect", at = @At("HEAD"), cancellable = true, require = 0)
+              private static void cancelFireOverlay(CallbackInfo ci) {
                   if (VisualsClient.noFireOverlay) {
                       ci.cancel();
                   }
