@@ -246,8 +246,7 @@ jobs:
                       ci.cancel();
                   }
               }
-          }
-          EOF
+              EOF
 
       - name: Set up JDK 25
         uses: actions/setup-java@v4
