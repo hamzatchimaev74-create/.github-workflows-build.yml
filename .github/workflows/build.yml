@@ -1,14 +1,10 @@
 name: Build FlyPulse Visuals 3.2 (26.4)
-
-on:
-  push:
-  workflow_dispatch:
-
+on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Generate Mod Files
+      - name: Generate Files
         run: |
           mkdir -p src/main/java/com/example/visuals/mixin src/main/resources
           printf "pluginManagement { repositories { maven { url = uri('https://maven.' + 'fabricmc.net/') }; mavenCentral(); gradlePluginPortal() } }\nrootProject.name = 'flypulse-visuals'\n" > settings.gradle
@@ -19,26 +15,16 @@ jobs:
           printf 'package com.example.visuals.mixin;\nimport com.example.visuals.VisualsClient;\nimport net.minecraft.client.renderer.Lightmap;\nimport net.minecraft.world.level.dimension.DimensionType;\nimport org.spongepowered.asm.mixin.Mixin;\nimport org.spongepowered.asm.mixin.injection.At;\nimport org.spongepowered.asm.mixin.injection.Inject;\nimport org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;\n@Mixin(Lightmap.class)\npublic class LightmapTextureManagerMixin {\n  @Inject(method = "getBrightness", at = @At("HEAD"), cancellable = true)\n  private static void forceFullBright(DimensionType d, int l, CallbackInfoReturnable<Float> cir) { if (VisualsClient.fullBright) cir.setReturnValue(1.0F); }\n}\n' > src/main/java/com/example/visuals/mixin/LightmapTextureManagerMixin.java
           printf 'package com.example.visuals.mixin;\nimport com.example.visuals.VisualsClient;\nimport net.minecraft.client.renderer.entity.EntityRenderDispatcher;\nimport org.spongepowered.asm.mixin.Mixin;\nimport org.spongepowered.asm.mixin.injection.At;\nimport org.spongepowered.asm.mixin.injection.Inject;\nimport org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;\n@Mixin(EntityRenderDispatcher.class)\npublic class EntityRenderDispatcherMixin {\n  @Inject(method = "shouldRenderHitBoxes", at = @At("HEAD"), cancellable = true, require = 0)\n  private void customHitboxes(CallbackInfoReturnable<Boolean> cir) { if (VisualsClient.customHitboxes) cir.setReturnValue(true); }\n}\n' > src/main/java/com/example/visuals/mixin/EntityRenderDispatcherMixin.java
           printf 'package com.example.visuals.mixin;\nimport com.example.visuals.VisualsClient;\nimport net.minecraft.client.Camera;\nimport net.minecraft.client.renderer.GameRenderer;\nimport org.spongepowered.asm.mixin.Mixin;\nimport org.spongepowered.asm.mixin.injection.At;\nimport org.spongepowered.asm.mixin.injection.Inject;\nimport org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;\n@Mixin(GameRenderer.class)\npublic class GameRendererMixin {\n  @Inject(method = "getFov", at = @At("RETURN"), cancellable = true, require = 0)\n  private void smoothZoomFov(Camera camera, float tickDelta, boolean changingFov, CallbackInfoReturnable<Float> cir) {\n    if (VisualsClient.zoomFactor != 1.0F) cir.setReturnValue(cir.getReturnValue() * VisualsClient.zoomFactor);\n  }\n}\n' > src/main/java/com/example/visuals/mixin/GameRendererMixin.java
-
-      - name: Generate VisualsGuiScreen
-        run: |
           cat << 'EOF' > src/main/java/com/example/visuals/VisualsGuiScreen.java
           package com.example.visuals;
-
           import net.minecraft.client.gui.GuiGraphicsExtractor;
           import net.minecraft.client.gui.components.Button;
           import net.minecraft.client.gui.screens.Screen;
           import net.minecraft.network.chat.Component;
-
           public class VisualsGuiScreen extends Screen {
               private float openAnim = 0.0F;
-
-              public VisualsGuiScreen() {
-                  super(Component.literal("FlyPulse Visuals 3.2"));
-              }
-
-              @Override
-              protected void init() {
+              public VisualsGuiScreen() { super(Component.literal("FlyPulse Visuals 3.2")); }
+              @Override protected void init() {
                   int cx = this.width / 2, y = 38, w = 136, h = 18, g = 20;
                   addT(cx - 210, y, w, h, "Watermark", () -> VisualsClient.watermark, v -> VisualsClient.watermark = v);
                   addT(cx - 210, y + g, w, h, "Keystrokes & CPS", () -> VisualsClient.keystrokes, v -> VisualsClient.keystrokes = v);
@@ -47,7 +33,6 @@ jobs:
                   addT(cx - 210, y + g * 4, w, h, "Potions HUD", () -> VisualsClient.potionsHud, v -> VisualsClient.potionsHud = v);
                   addT(cx - 210, y + g * 5, w, h, "Resources HUD", () -> VisualsClient.resourcesHud, v -> VisualsClient.resourcesHud = v);
                   addT(cx - 210, y + g * 6, w, h, "Cooldowns HUD", () -> VisualsClient.cooldownsHud, v -> VisualsClient.cooldownsHud = v);
-
                   addT(cx - 68, y, w, h, "FullBright", () -> VisualsClient.fullBright, v -> VisualsClient.fullBright = v);
                   addT(cx - 68, y + g, w, h, "Hit Particles", () -> VisualsClient.hitParticles, v -> VisualsClient.hitParticles = v);
                   addT(cx - 68, y + g * 2, w, h, "Jump Circles", () -> VisualsClient.jumpCircles, v -> VisualsClient.jumpCircles = v);
@@ -55,25 +40,18 @@ jobs:
                   addT(cx - 68, y + g * 4, w, h, "Player Trails", () -> VisualsClient.playerTrails, v -> VisualsClient.playerTrails = v);
                   addT(cx - 68, y + g * 5, w, h, "Entity Glow", () -> VisualsClient.entityGlow, v -> VisualsClient.entityGlow = v);
                   addT(cx - 68, y + g * 6, w, h, "Price Tooltip", () -> VisualsClient.priceTooltip, v -> VisualsClient.priceTooltip = v);
-
                   addT(cx + 74, y, w, h, "FPS Boost", () -> VisualsClient.fpsBoost, v -> VisualsClient.fpsBoost = v);
                   addT(cx + 74, y + g, w, h, "Custom Hitboxes", () -> VisualsClient.customHitboxes, v -> VisualsClient.customHitboxes = v);
                   addT(cx + 74, y + g * 2, w, h, "Motion Blur", () -> VisualsClient.motionBlur, v -> VisualsClient.motionBlur = v);
                   addT(cx + 74, y + g * 3, w, h, "Smoothness", () -> VisualsClient.smoothness, v -> VisualsClient.smoothness = v);
-
                   this.addRenderableWidget(Button.builder(Component.literal("Прицел: §b" + VisualsClient.getCrosshairName()), b -> { VisualsClient.crosshairStyle = (VisualsClient.crosshairStyle + 1) % 5; b.setMessage(Component.literal("Прицел: §b" + VisualsClient.getCrosshairName())); }).bounds(cx + 74, y + g * 4, w, h).build());
                   this.addRenderableWidget(Button.builder(Component.literal("Стиль HUD: §b" + VisualsClient.getHudStyleName()), b -> { VisualsClient.hudStyle = (VisualsClient.hudStyle + 1) % 3; b.setMessage(Component.literal("Стиль HUD: §b" + VisualsClient.getHudStyleName())); }).bounds(cx + 74, y + g * 5, w, h).build());
                   this.addRenderableWidget(Button.builder(Component.literal("Время: §b" + VisualsClient.getTimeName()), b -> { VisualsClient.timeMode = (VisualsClient.timeMode + 1) % 4; b.setMessage(Component.literal("Время: §b" + VisualsClient.getTimeName())); }).bounds(cx + 74, y + g * 6, w, h).build());
-
                   this.addRenderableWidget(Button.builder(Component.literal("Убийство: §e" + VisualsClient.getKillEffectName()), b -> { VisualsClient.killEffectMode = (VisualsClient.killEffectMode + 1) % 6; b.setMessage(Component.literal("Убийство: §e" + VisualsClient.getKillEffectName())); }).bounds(cx - 210, y + g * 7 + 4, 136, h).build());
                   this.addRenderableWidget(Button.builder(Component.literal("Частицы: §b" + VisualsClient.getParticleName()), b -> { VisualsClient.particleMode = (VisualsClient.particleMode + 1) % 5; b.setMessage(Component.literal("Частицы: §b" + VisualsClient.getParticleName())); }).bounds(cx - 68, y + g * 7 + 4, 136, h).build());
                   this.addRenderableWidget(Button.builder(Component.literal("Тема: §d" + VisualsClient.getThemeName()), b -> { VisualsClient.themeIndex = (VisualsClient.themeIndex + 1) % 6; b.setMessage(Component.literal("Тема: §d" + VisualsClient.getThemeName())); }).bounds(cx + 74, y + g * 7 + 4, 136, h).build());
               }
-
               private interface BG { boolean g(); }
               private interface BS { void s(boolean v); }
-              private void addT(int x, int y, int w, int h, String l, BG g, BS s) {
-                  this.addRenderableWidget(Button.builder(Component.literal(l + ": " + (g.g() ? "§aВКЛ" : "§cВЫКЛ")), b -> { boolean n = !g.g(); s.s(n); b.setMessage(Component.literal(l + ": " + (n ? "§aВКЛ" : "§cВЫКЛ"))); }).bounds(x, y, w, h).build());
-              }
-
-              @Override
+              private void addT(int x, int y, int w, int h, String l, BG g, BS s) { this.addRenderableWidget(Button.builder(Component.literal(l + ": " + (g.g() ? "§aВКЛ" : "§cВЫКЛ")), b -> { boolean n = !g.g(); s.s(n); b.setMessage(Component.literal(l + ": " + (n ? "§aВКЛ" : "§cВЫКЛ"))); }).bounds(x, y, w, h).build()); }
+              @Override public void extractRenderState(GuiGraphicsExtractor c, int mx, int my, float d) {
