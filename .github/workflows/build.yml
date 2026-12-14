@@ -152,5 +152,80 @@ jobs:
                               client.level.addParticle(hatDust, client.player.getX() + Math.cos(a) * 0.38, headY, client.player.getZ() + Math.sin(a) * 0.38, 0, 0, 0);
                           }
                       }
+                                            }
 
                       if (playerTrails && client.player.getDeltaMovement().horizontalDistanceSqr() > 0.003) {
+                          client.level.addParticle(new DustParticleOptions(getThemeColor() & 0x00FFFFFF, 1.0F), client.player.getX(), client.player.getY() + 0.25, client.player.getZ(), 0, 0.01, 0);
+                      }
+
+                      if (client.player.tickCount % 10 == 0) {
+                          for (Entity e : client.level.entitiesForRendering()) {
+                              if (e instanceof LivingEntity && e != client.player && (!fpsBoost || e.distanceToSqr(client.player)  0.04F) {
+                      int edgeColor = (((int) (blurIntensity * 65)) << 24) | (accent & 0x00FFFFFF);
+                      context.fill(0, 0, 26, sh, edgeColor); context.fill(sw - 26, 0, sw, sh, edgeColor);
+                  }
+                  if (watermark) {
+                      String title = "§lFLYPULSE 3.2 §7| §f" + mc.getFps() + " FPS";
+                      String coords = String.format("§7XYZ: §f%.1f / %.1f / %.1f", mc.player.getX(), mc.player.getY(), mc.player.getZ());
+                      int boxW = Math.max(150, mc.font.width(title) + 16);
+                      drawStyledBox(context, 6, 6, 6 + boxW, 32, accent);
+                      context.text(mc.font, title, 12, 10, accent, true);
+                      context.text(mc.font, coords, 12, 21, 0xFFDDDDDD, true);
+                  }
+                  if (keystrokes) {
+                      int baseX = 28, baseY = watermark ? 38 : 8;
+                      drawKey(context, mc, "W", baseX, baseY, 20, 20, mc.options.keyUp.isDown(), accent);
+                      drawKey(context, mc, "A", baseX - 22, baseY + 22, 20, 20, mc.options.keyLeft.isDown(), accent);
+                      drawKey(context, mc, "S", baseX, baseY + 22, 20, 20, mc.options.keyDown.isDown(), accent);
+                      drawKey(context, mc, "D", baseX + 22, baseY + 22, 20, 20, mc.options.keyRight.isDown(), accent);
+                      drawKey(context, mc, leftClicks.size() + " LMB", baseX - 22, baseY + 44, 31, 16, mc.options.keyAttack.isDown(), accent);
+                      drawKey(context, mc, rightClicks.size() + " RMB", baseX + 11, baseY + 44, 31, 16, mc.options.keyUse.isDown(), accent);
+                  }
+                  if (resourcesHud) {
+                      String res = String.format("§eТотемы: §f%d  §6Яблоки: §f%d  §3Перлы: §f%d  §dЗелья: §f%d",
+                              countItem(mc, Items.TOTEM_OF_UNDYING),
+                              countItem(mc, Items.GOLDEN_APPLE) + countItem(mc, Items.ENCHANTED_GOLDEN_APPLE),
+                              countItem(mc, Items.ENDER_PEARL),
+                              countItem(mc, Items.SPLASH_POTION));
+                      int rw = mc.font.width(res) + 14;
+                      drawStyledBox(context, sw - rw - 6, 6, sw - 6, 22, accent);
+                      context.text(mc.font, res, sw - rw + 1, 10, 0xFFFFFFFF, true);
+                  }
+                  if (cooldownsHud) {
+                      Item[] cdItems = {Items.ENDER_PEARL, Items.CHORUS_FRUIT, Items.ENCHANTED_GOLDEN_APPLE, Items.GOLDEN_APPLE};
+                      String[] cdNames = {"Эндер-жемчуг", "Хорус", "Чарка", "Золотое яблоко"};
+                      int cy = resourcesHud ? 28 : 6;
+                      for (int i = 0; i < cdItems.length; i++) {
+                          float prog = mc.player.getCooldowns().getCooldownPercent(new ItemStack(cdItems[i]), 0.0F);
+                          if (prog > 0.0F) {
+                              String txt = String.format("§f%s: §c%.0f%%", cdNames[i], prog * 100.0F);
+                              int cw = mc.font.width(txt) + 14;
+                              drawStyledBox(context, sw - cw - 6, cy, sw - 6, cy + 15, accent);
+                              context.text(mc.font, txt, sw - cw + 1, cy + 4, 0xFFFFFFFF, true);
+                              cy += 18;
+                          }
+                      }
+                  }
+                  if (targetHud && lastTarget != null && (System.currentTimeMillis() - lastTargetTime < 4500L) && lastTarget.isAlive()) {
+                      int tx = sw / 2 + 18, ty = sh / 2 + 12;
+                      float hp = Math.max(0, lastTarget.getHealth()), maxHp = Math.max(1, lastTarget.getMaxHealth());
+                      smoothTargetHp += (hp - smoothTargetHp) * (smoothness ? 0.18F : 1.0F);
+                      float ratio = Math.min(1.0F, Math.max(0.0F, smoothTargetHp / maxHp));
+                      drawStyledBox(context, tx, ty, tx + 118, ty + 34, accent);
+                      context.text(mc.font, lastTarget.getName().getString(), tx + 6, ty + 4, 0xFFFFFFFF, true);
+                      context.text(mc.font, String.format("§c%.1f HP §7| §f%.1fm", hp, mc.player.distanceTo(lastTarget)), tx + 6, ty + 14, 0xFFCCCCCC, true);
+                      context.fill(tx + 6, ty + 25, tx + 112, ty + 30, 0xFF22222A);
+                      context.fill(tx + 6, ty + 25, tx + 6 + (int) (106 * ratio), ty + 30, accent);
+                  }
+                  if (crosshairStyle > 0) {
+                      int cx = sw / 2, cy = sh / 2;
+                      if (crosshairStyle == 1) {
+                          context.fill(cx - 1, cy - 1, cx + 1, cy + 1, accent);
+                          context.fill(cx - 6, cy, cx - 2, cy + 1, 0xFFFFFFFF); context.fill(cx + 2, cy, cx + 6, cy + 1, 0xFFFFFFFF);
+                          context.fill(cx, cy - 6, cx + 1, cy - 2, 0xFFFFFFFF); context.fill(cx, cy + 2, cx + 1, cy + 6, 0xFFFFFFFF);
+                      } else if (crosshairStyle == 2) context.fill(cx - 2, cy - 2, cx + 2, cy + 2, accent);
+                      else if (crosshairStyle == 3) {
+                          context.fill(cx - 4, cy - 4, cx + 4, cy - 3, accent); context.fill(cx - 4, cy + 3, cx + 4, cy + 4, accent);
+                          context.fill(cx - 4, cy - 4, cx - 3, cy + 4, accent); context.fill(cx + 3, cy - 4, cx + 4, cy + 4, accent);
+                      } else if (crosshairStyle == 4) {
+                          int gap = mc.player.isSprinting() ? 5 : 2;
