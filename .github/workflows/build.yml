@@ -10,102 +10,13 @@ jobs:
     steps:
       - name: Generate Mod Files
         run: |
-          mkdir -p src/main/java/com/example/visuals/mixin
-          mkdir -p src/main/resources
-
-          cat << 'EOF' > settings.gradle
-          pluginManagement {
-              repositories {
-                  maven {
-                      name = 'Fabric'
-                      url = uri('https://maven.' + 'fabricmc.net/')
-                  }
-                  mavenCentral()
-                  gradlePluginPortal()
-              }
-          }
-          rootProject.name = 'flypulse-visuals'
-          EOF
-
-          cat << 'EOF' > gradle.properties
-          org.gradle.jvmargs=-Xmx2G
-          org.gradle.parallel=true
-          minecraft_version=26.4
-          loader_version=0.20.1
-          loom_version=1.19-SNAPSHOT
-          fabric_version=0.169.3+26.4
-          mod_version=1.0.0
-          maven_group=com.example
-          archives_base_name=flypulse-visuals
-          EOF
-
-          cat << 'EOF' > build.gradle
-          plugins {
-              id 'net.fabricmc.fabric-loom' version "${loom_version}"
-              id 'maven-publish'
-          }
-
-          version = project.mod_version
-          group = project.maven_group
-
-          base {
-              archivesName = project.archives_base_name
-          }
-
-          dependencies {
-              minecraft "com.mojang:minecraft:${project.minecraft_version}"
-              implementation "net.fabricmc:fabric-loader:${project.loader_version}"
-              implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
-          }
-
-          java {
-              withSourcesJar()
-              sourceCompatibility = JavaVersion.VERSION_25
-              targetCompatibility = JavaVersion.VERSION_25
-          }
-          EOF
-
-          cat << 'EOF' > src/main/resources/fabric.mod.json
-          {
-            "schemaVersion": 1,
-            "id": "flypulse_visuals",
-            "version": "1.0.0",
-            "name": "FlyPulse Visuals",
-            "description": "Client-side visuals (HUD, FullBright, NoFire, Keystrokes) for 26.4",
-            "authors": ["You"],
-            "environment": "client",
-            "entrypoints": {
-              "client": [
-                "com.example.visuals.VisualsClient"
-              ]
-            },
-            "mixins": [
-              "visuals.mixins.json"
-            ],
-            "depends": {
-              "fabricloader": ">=0.20.1",
-              "minecraft": "~26.4",
-              "java": ">=25",
-              "fabric-api": "*"
-            }
-          }
-          EOF
-
-          cat << 'EOF' > src/main/resources/visuals.mixins.json
-          {
-            "required": true,
-            "package": "com.example.visuals.mixin",
-            "compatibilityLevel": "JAVA_25",
-            "client": [
-              "InGameHudMixin",
-              "LightmapTextureManagerMixin"
-            ],
-            "injectors": {
-              "defaultRequire": 1
-            }
-          }
-          EOF
-
+          mkdir -p src/main/java/com/example/visuals/mixin src/main/resources
+          printf "pluginManagement { repositories { maven { url = uri('https://maven.' + 'fabricmc.net/') }; mavenCentral(); gradlePluginPortal() } }\nrootProject.name = 'flypulse-visuals'\n" > settings.gradle
+          printf "org.gradle.jvmargs=-Xmx2G\nminecraft_version=26.4\nloader_version=0.20.1\nloom_version=1.19-SNAPSHOT\nfabric_version=0.169.3+26.4\nmod_version=1.0.0\nmaven_group=com.example\narchives_base_name=flypulse-visuals\n" > gradle.properties
+          printf "plugins { id 'net.fabricmc.fabric-loom' version \"\${loom_version}\" }\nversion = project.mod_version\ngroup = project.maven_group\nbase { archivesName = project.archives_base_name }\ndependencies { minecraft \"com.mojang:minecraft:\${project.minecraft_version}\"; implementation \"net.fabricmc:fabric-loader:\${project.loader_version}\"; implementation \"net.fabricmc.fabric-api:fabric-api:\${project.fabric_version}\" }\njava { sourceCompatibility = JavaVersion.VERSION_25; targetCompatibility = JavaVersion.VERSION_25 }\n" > build.gradle
+          printf '{"schemaVersion":1,"id":"flypulse_visuals","version":"1.0.0","name":"FlyPulse Visuals","environment":"client","entrypoints":{"client":["com.example.visuals.VisualsClient"]},"mixins":["visuals.mixins.json"],"depends":{"fabricloader":">=0.20.1","minecraft":"~26.4","java":">=25","fabric-api":"*"}}\n' > src/main/resources/fabric.mod.json
+          printf '{"required":true,"package":"com.example.visuals.mixin","compatibilityLevel":"JAVA_25","client":["LightmapTextureManagerMixin"],"injectors":{"defaultRequire":1}}\n' > src/main/resources/visuals.mixins.json
+          printf 'package com.example.visuals.mixin;\nimport com.example.visuals.VisualsClient;\nimport net.minecraft.client.renderer.Lightmap;\nimport net.minecraft.world.level.dimension.DimensionType;\nimport org.spongepowered.asm.mixin.Mixin;\nimport org.spongepowered.asm.mixin.injection.At;\nimport org.spongepowered.asm.mixin.injection.Inject;\nimport org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;\n@Mixin(Lightmap.class)\npublic class LightmapTextureManagerMixin {\n  @Inject(method = "getBrightness", at = @At("HEAD"), cancellable = true)\n  private static void forceFullBright(DimensionType d, int l, CallbackInfoReturnable<Float> cir) { if (VisualsClient.fullBright) cir.setReturnValue(1.0F); }\n}\n' > src/main/java/com/example/visuals/mixin/LightmapTextureManagerMixin.java
           cat << 'EOF' > src/main/java/com/example/visuals/VisualsClient.java
           package com.example.visuals;
 
@@ -123,7 +34,6 @@ jobs:
           public class VisualsClient implements ClientModInitializer {
               public static boolean hudEnabled = true;
               public static boolean fullBright = true;
-              public static boolean noFireOverlay = true;
 
               private static KeyMapping toggleHudKey;
               private static KeyMapping toggleFullBrightKey;
@@ -205,50 +115,7 @@ jobs:
           }
           EOF
 
-          cat << 'EOF' > src/main/java/com/example/visuals/mixin/LightmapTextureManagerMixin.java
-          package com.example.visuals.mixin;
-
-          import com.example.visuals.VisualsClient;
-          import net.minecraft.client.renderer.Lightmap;
-          import net.minecraft.world.level.dimension.DimensionType;
-          import org.spongepowered.asm.mixin.Mixin;
-          import org.spongepowered.asm.mixin.injection.At;
-          import org.spongepowered.asm.mixin.injection.Inject;
-          import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-
-          @Mixin(Lightmap.class)
-          public class LightmapTextureManagerMixin {
-              @Inject(method = "getBrightness", at = @At("HEAD"), cancellable = true)
-              private static void forceFullBright(DimensionType dimensionType, int level, CallbackInfoReturnable<Float> cir) {
-                  if (VisualsClient.fullBright) {
-                      cir.setReturnValue(1.0F);
-                  }
-              }
-          }
-          EOF
-
-          cat << 'EOF' > src/main/java/com/example/visuals/mixin/InGameHudMixin.java
-          package com.example.visuals.mixin;
-
-          import com.example.visuals.VisualsClient;
-          import net.minecraft.client.renderer.ScreenEffectRenderer;
-          import org.spongepowered.asm.mixin.Mixin;
-          import org.spongepowered.asm.mixin.injection.At;
-          import org.spongepowered.asm.mixin.injection.Inject;
-          import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-
-          @Mixin(ScreenEffectRenderer.class)
-          public class InGameHudMixin {
-              @Inject(method = "renderScreenEffect", at = @At("HEAD"), cancellable = true, require = 0)
-              private static void cancelFireOverlay(CallbackInfo ci) {
-                  if (VisualsClient.noFireOverlay) {
-                      ci.cancel();
-                  }
-              }
-          }
-          EOF
-          EOF
-     - name: Set up JDK 25
+      - name: Set up JDK 25
         uses: actions/setup-java@v4
         with:
           java-version: '25'
